@@ -216,7 +216,7 @@ export default function Admin({ program, connection, admin, run, vaultTka, vault
 
       <section className="card">
         <h2>Позиции vault</h2>
-        {positions === null && <p className="muted">Загрузка…</p>}
+        {positions === null && <p className="muted loading" role="status"><span className="spinner" aria-hidden="true"></span>Загрузка…</p>}
         {positions?.length === 0 && <p className="muted">Открытых позиций нет.</p>}
         {positions?.map((pos) => {
           const m = price ? closeMins(pos, price) : null

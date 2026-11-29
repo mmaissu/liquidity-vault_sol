@@ -234,8 +234,9 @@ export default function App() {
 
   return (
     <div className="page">
-      <header className="header">
-        <div>
+            <header className="header">
+        <div className="brand">
+          <img src="/favicon.svg" alt="" className="logo" width="40" height="40" />
           <h1>Liquidity Vault</h1>
           <span className="badge">devnet</span>
         </div>
@@ -291,7 +292,7 @@ export default function App() {
             <Stat label="Статус" value={vault.paused ? 'на паузе' : 'работает'} />
           </div>
         ) : (
-          <p className="muted">Загрузка данных vault…</p>
+          <p className="muted loading" role="status"><span className="spinner" aria-hidden="true"></span>Загрузка данных vault…</p>
         )}
         <p className="muted small">
           Vault:{' '}
@@ -333,7 +334,7 @@ export default function App() {
                     />
                   </div>
                 ) : (
-                  <p className="muted">Загрузка…</p>
+                  <p className="muted loading" role="status"><span className="spinner" aria-hidden="true"></span>Загрузка…</p>
                 )}
               </section>
 
