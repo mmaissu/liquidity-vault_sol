@@ -430,3 +430,23 @@ button.secondary,
     transition: none;
   }
 }
+.presets {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+.presets button {
+  flex: 1;
+  padding: 6px 0;
+}
+.how {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+.how li {
+  margin-bottom: 8px;
+}
+summary {
+  cursor: pointer;
+}

@@ -10,6 +10,8 @@ import {
 } from '@solana/spl-token'
 import { IDL } from './idl'
 import Admin from './Admin'
+import AmountPresets from './components/AmountPresets'
+import HowItWorks from './components/HowItWorks'
 import {
   SHARE_MINT,
   TKA_MINT,
@@ -313,6 +315,7 @@ export default function App() {
 
       {tab === 'user' && (
         <>
+         <HowItWorks />
           {!publicKey ? (
             <section className="card">
               <p>Подключите кошелёк Phantom или Solflare (сеть devnet), чтобы внести или вывести токены.</p>
@@ -358,10 +361,8 @@ export default function App() {
                       placeholder="Сколько TKA"
                       inputMode="decimal"
                     />
+                                        <AmountPresets balance={user.tka} onSelect={setDepositAmount} disabled={busy} />
                     <div className="row">
-                      <button className="link" onClick={() => setDepositAmount(toUi(user.tka))}>
-                        макс: {toUi(user.tka)}
-                      </button>
                       {expectedShares && <span className="muted">получите ≈ {toUi(expectedShares)} shares</span>}
                     </div>
                     <button
@@ -382,10 +383,8 @@ export default function App() {
                       placeholder="Сколько shares"
                       inputMode="decimal"
                     />
+                                        <AmountPresets balance={user.shares} onSelect={setWithdrawAmount} disabled={busy} />
                     <div className="row">
-                      <button className="link" onClick={() => setWithdrawAmount(toUi(user.shares))}>
-                        все: {toUi(user.shares)}
-                      </button>
                       {expectedTokens && <span className="muted">получите ≈ {toUi(expectedTokens)} TKA</span>}
                     </div>
                     <button
