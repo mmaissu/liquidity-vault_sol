@@ -3,6 +3,7 @@ import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, SYSVAR_RENT_PU
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token'
 import { BN } from '@coral-xyz/anchor'
 import type Decimal from 'decimal.js'
+import PauseControl from './components/PauseControl'
 import { MEMO_PROGRAM, POOL_ID, explorerAddr, short, toRaw, toUi } from './vault'
 import {
   closeMins,
@@ -27,11 +28,12 @@ type Props = {
   vaultTka: string // raw
   vaultTkb: string // raw
   busy: boolean
+  paused: boolean
 }
 
 const cu = (units: number) => ComputeBudgetProgram.setComputeUnitLimit({ units })
 
-export default function Admin({ program, connection, admin, run, vaultTka, vaultTkb, busy }: Props) {
+export default function Admin({ program, connection, admin, run, vaultTka, vaultTkb, busy, paused }: Props) {
   const [price, setPrice] = useState<Decimal | null>(null)
   const [poolKeys, setPoolKeys] = useState<{ vault: { A: string; B: string } } | null>(null)
   const [positions, setPositions] = useState<VaultPosition[] | null>(null)
@@ -199,6 +201,8 @@ export default function Admin({ program, connection, admin, run, vaultTka, vault
   return (
     <>
       {error && <div className="tx tx-error">⚠️ {error}</div>}
+
+      <PauseControl program={program} admin={admin} paused={paused} run={run} busy={busy} />
 
       <section className="card">
         <h2>Пул Raydium CLMM</h2>

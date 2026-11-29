@@ -233,6 +233,7 @@ export default function App() {
       ? withdrawRaw.mul(vault.totalTokens).div(vault.totalShares)
       : null
   const busy = tx.status === 'pending'
+  const paused = !!vault?.paused
 
   return (
     <div className="page">
@@ -351,6 +352,12 @@ export default function App() {
                 </section>
               )}
 
+              {paused && (
+                <div className="warn" role="alert">
+                  Vault на паузе: внесение и вывод временно недоступны
+                </div>
+              )}
+
               {user && user.card && (
                 <div className="two">
                   <section className="card">
@@ -368,7 +375,7 @@ export default function App() {
                     <button
                       className="primary"
                       onClick={deposit}
-                      disabled={busy || !depositRaw || depositRaw.gt(user.tka)}
+                      disabled={busy || paused || !depositRaw || depositRaw.gt(user.tka)}
                     >
                       Внести
                     </button>
@@ -390,7 +397,7 @@ export default function App() {
                     <button
                       className="primary"
                       onClick={withdraw}
-                      disabled={busy || !withdrawRaw || withdrawRaw.gt(user.shares)}
+                      disabled={busy || paused || !withdrawRaw || withdrawRaw.gt(user.shares)}
                     >
                       Вывести
                     </button>
@@ -439,6 +446,7 @@ export default function App() {
           vaultTka={vault.tka}
           vaultTkb={vault.tkb}
           busy={busy}
+          paused={vault.paused}
         />
       )}
 
