@@ -233,6 +233,7 @@ export default function App() {
       ? withdrawRaw.mul(vault.totalTokens).div(vault.totalShares)
       : null
   const busy = tx.status === 'pending'
+  const paused = !!vault?.paused
 
   return (
     <div className="page">
