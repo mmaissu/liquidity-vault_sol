@@ -11,6 +11,7 @@ import {
 import { IDL } from './idl'
 import Admin from './Admin'
 import AmountPresets from './components/AmountPresets'
+import HowItWorks from './components/HowItWorks'
 import {
   SHARE_MINT,
   TKA_MINT,
@@ -314,6 +315,7 @@ export default function App() {
 
       {tab === 'user' && (
         <>
+         <HowItWorks />
           {!publicKey ? (
             <section className="card">
               <p>Подключите кошелёк Phantom или Solflare (сеть devnet), чтобы внести или вывести токены.</p>
