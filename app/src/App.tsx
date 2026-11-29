@@ -234,8 +234,9 @@ export default function App() {
 
   return (
     <div className="page">
-      <header className="header">
-        <div>
+            <header className="header">
+        <div className="brand">
+          <img src="/favicon.svg" alt="" className="logo" width="40" height="40" />
           <h1>Liquidity Vault</h1>
           <span className="badge">devnet</span>
         </div>
