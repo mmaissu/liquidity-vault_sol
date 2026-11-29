@@ -388,3 +388,45 @@ footer {
     transform: rotate(360deg);
   }
 }
+
+/* ===== анимации наведения ===== */
+.tabs button,
+button.primary,
+button.secondary,
+.card > button,
+.stat,
+.logo {
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .tabs button:hover:not(:disabled),
+  button.primary:hover:not(:disabled),
+  button.secondary:hover:not(:disabled),
+  .card > button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+  }
+
+  .stat:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(20, 24, 40, 0.08);
+  }
+
+  .logo:hover {
+    transform: rotate(45deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs button,
+  button.primary,
+  button.secondary,
+  .card > button,
+  .stat,
+  .logo {
+    transition: none;
+  }
+}
