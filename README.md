@@ -17,6 +17,7 @@ Liquidity Vault — общий «сейф» для токенов на Solana. �
 | Возможность | Кто | Описание |
 |---|---|---|
 | Подключение кошелька | все | Phantom или Solflare в режиме devnet |
+| Тестовый SOL | пользователь | кнопка «Получить 1 тестовый SOL» (airdrop в devnet) |
 | Состояние vault | все | сколько внесено, сколько shares, цена одного share, балансы хранилищ |
 | Карточка пользователя | пользователь | создаётся один раз, хранит, сколько внесено и сколько shares |
 | Внести | пользователь | TKA уходят в хранилище vault, пользователь получает shares; быстрые кнопки 25/50/75/100% |
@@ -153,8 +154,9 @@ npm run dev
 1. В кошельке включить devnet (Phantom: Настройки → Developer Settings → Testnet Mode → Solana Devnet).
 2. Получить devnet SOL: https://faucet.solana.com.
 3. TKA — тестовый токен проекта; для проверки его присылает администратор (`spl-token transfer 58yZV9EGzxW1b7xBhMKC7VAMq5599VCdhMQ351eqmGyR <сумма> <адрес> --fund-recipient -u devnet`).
-4. Вкладка «Пользователь»: «Создать карточку» → «Внести» → «Вывести».
-5. Вкладка «Администратор» доступна только кошельку администратора.
+4. Подробная инструкция со скриншотами: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+5. Вкладка «Пользователь»: «Создать карточку» → «Внести» → «Вывести».
+6. Вкладка «Администратор» доступна только кошельку администратора.
 
 Сборка и деплой программы (WSL, Anchor 0.31.1): `anchor build`, затем `anchor deploy --provider.cluster devnet`. IDL для фронтенда — `target/idl/simple_vault.json`, он скопирован в `app/src/idl.ts`.
 
@@ -210,7 +212,8 @@ scripts/week13/                 скрипты недели 13 (позиция, 
 app/                            веб-интерфейс (React + Vite)
   src/App.tsx                   страница пользователя, статус и история транзакций
   src/Admin.tsx                 страница администратора
-  src/components/               AmountPresets, HowItWorks, PauseControl
+  src/components/               AmountPresets, HowItWorks, PauseControl, Faucet
+docs/                           инструкция пользователя (USER_GUIDE.md) и скриншоты
   src/raydium.ts                расчёты Raydium CLMM
   src/vault.ts                  адреса и PDA
 ```
@@ -231,7 +234,7 @@ app/                            веб-интерфейс (React + Vite)
 | **Коркем** ([@korkem-seytbek](https://github.com/korkem-seytbek)) | Разработка фронтенда (дизайн, адаптивность, логотип) — [PR #1](https://github.com/mmaissu/vault-dev/pull/1) |
 | **Асемжан** ([@assemmin](https://github.com/assemmin)) | Разработка фронтенда (удобство пользователя: кнопки сумм, блок «Как это работает») — [PR #2](https://github.com/mmaissu/vault-dev/pull/2) |
 | **Аника** ([@anika6457-sys](https://github.com/anika6457-sys)) | Разработка фронтенда (пауза vault для администратора и пользователя) — [PR #3](https://github.com/mmaissu/vault-dev/pull/3) |
-| **Мари** | Документация (инструкция пользователя, схема аккаунтов в `docs/`), кнопка тестового SOL — в работе |
+| **Мари** ([@wvri](https://github.com/wvri)) | Документация (инструкция пользователя со скриншотами — [docs/USER_GUIDE.md](docs/USER_GUIDE.md)), кнопка тестового SOL — [PR #4](https://github.com/mmaissu/vault-dev/pull/4) |
 
 История разработки: [mmaissu/vault-dev](https://github.com/mmaissu/vault-dev) (ветки `week-8` … `week-14` и Pull Request'ы участников); ветка `week-14` перенесена сюда со всей историей коммитов.
 
