@@ -143,8 +143,8 @@ npm run dev
 |---|---|
 | Получить 1 тестовый SOL (кнопка «Получить 1 тестовый SOL») | ВСТАВЬТЕ_ССЫЛКУ |
 | Создать карточку | ВСТАВЬТЕ_ССЫЛКУ |
-| Внести (кнопка 50%) | ВСТАВЬТЕ_ССЫЛКУ |
-| Вывести (кнопка 100%) | ВСТАВЬТЕ_ССЫЛКУ |
+| Внести (кнопка 50%) | [Explorer](https://explorer.solana.com/tx/42m7UJFnyb1aPNBLSqkidTsMHbhZLTv2DAvx5qFvnrciXBRuKjneNqYDYYMvkCf7dZMYEHcfZ8LHQHnjWR5HzJ8i?cluster=devnet) |
+| Вывести (кнопка 100%) | [Explorer](https://explorer.solana.com/tx/5QJwib9neabTDsLHgBpsipUZFE8EmxBxxScsKdQRfeYU1LteSZFpJr4UjVxauAmyrspPHZHdvqB54DWKpAUTr4WY?cluster=devnet) |
 
 ## Структура репозитория
 
