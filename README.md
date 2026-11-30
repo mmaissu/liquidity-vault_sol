@@ -142,7 +142,7 @@ npm run dev
 | Действие | Транзакция |
 |---|---|
 | Получить 1 тестовый SOL (кнопка «Получить 1 тестовый SOL») | ВСТАВЬТЕ_ССЫЛКУ |
-| Создать карточку | ВСТАВЬТЕ_ССЫЛКУ |
+| Создать карточку | [Explorer](https://explorer.solana.com/tx/3SPWtGVWLPqR9mUGM48mdYjiAYac3mueEbAZhPVgt9rx6A8FQvfxy8g7nvHVwDCwb66LurRt5AvaVCxQyrZ8YQdS?cluster=devnet) |
 | Внести (кнопка 50%) | [Explorer](https://explorer.solana.com/tx/42m7UJFnyb1aPNBLSqkidTsMHbhZLTv2DAvx5qFvnrciXBRuKjneNqYDYYMvkCf7dZMYEHcfZ8LHQHnjWR5HzJ8i?cluster=devnet) |
 | Вывести (кнопка 100%) | [Explorer](https://explorer.solana.com/tx/5QJwib9neabTDsLHgBpsipUZFE8EmxBxxScsKdQRfeYU1LteSZFpJr4UjVxauAmyrspPHZHdvqB54DWKpAUTr4WY?cluster=devnet) |
 
