@@ -1,25 +1,127 @@
-# Liquidity Vault — неделя 14 (Capstone)
+# Liquidity Vault
 
-Liquidity Vault — это хранилище токенов на Solana (devnet) с веб-интерфейсом. Пользователь вносит токен TKA и получает share-токены — свою долю в vault. Администратор размещает средства vault в CLMM-пуле Raydium: открывает позицию, собирает комиссии с обменов, закрывает позицию и меняет токены. Комиссии увеличивают объём средств vault, а значит, и стоимость каждого share.
+> Capstone-проект курса Solana (неделя 14). Сеть: **Solana devnet** · Program ID: `25exdZUmhe6Xah5wxHrXf1w851F3Da36tb4W2E6fG6L4`
 
-Всё делается через браузер и кошелёк Phantom или Solflare, терминал не нужен.
+Liquidity Vault — общий «сейф» для токенов на Solana. Пользователь вносит токен TKA и получает share-токены — свою долю в сейфе. Администратор размещает средства сейфа в пуле Raydium, где они зарабатывают комиссии с обменов других людей. Всё делается в браузере через кошелёк Phantom или Solflare, без терминала.
+
+## Проблема
+
+Чтобы зарабатывать на комиссиях децентрализованной биржи, нужно самому разбираться в пулах ликвидности, выбирать ценовой диапазон и следить за позицией. Для обычного человека это сложно и рискованно.
+
+## Решение
+
+Пользователь просто вносит токены в vault и получает shares. Управлением занимается администратор: он открывает позицию в CLMM-пуле Raydium, собирает комиссии и переставляет позицию, когда цена уходит. Все правила записаны в программе на Solana: средства лежат в хранилищах, которыми управляет только программа, а доля каждого пользователя видна по его shares.
 
 ## Возможности
 
-**Пользователь** (любой кошелёк):
-- подключение Phantom или Solflare (devnet);
-- баланс SOL, TKA и share-токенов, стоимость своих shares;
-- сколько всего в vault: внесено, shares, цена одного share, балансы хранилищ TKA и TKB;
-- «Создать карточку» (один раз), «Внести», «Вывести», «Закрыть карточку»; перед отправкой видно, сколько shares или TKA получишь;
-- статус транзакции (ожидание → успех или ошибка с логами программы) и ссылка на Explorer;
-- история транзакций за сессию.
+| Возможность | Кто | Описание |
+|---|---|---|
+| Подключение кошелька | все | Phantom или Solflare в режиме devnet |
+| Состояние vault | все | сколько внесено, сколько shares, цена одного share, балансы хранилищ |
+| Карточка пользователя | пользователь | создаётся один раз, хранит, сколько внесено и сколько shares |
+| Внести | пользователь | TKA уходят в хранилище vault, пользователь получает shares; быстрые кнопки 25/50/75/100% |
+| Вывести | пользователь | shares сжигаются, TKA возвращаются по текущей цене share |
+| Статус транзакции | все | ожидание → успех со ссылкой на Explorer или ошибка с логами; история за сессию |
+| Позиции Raydium | администратор | открыть позицию в диапазоне «цена ± %», собрать комиссии, закрыть позицию |
+| Обмен | администратор | TKA ↔ TKB через пул Raydium с защитой от проскальзывания 1% |
+| Пауза | администратор | поставить vault на паузу; у пользователей кнопки блокируются |
 
-**Администратор** (только кошелёк `vault_state.admin`):
-- цена пула Raydium CLMM;
-- позиции vault: приложение само находит NFT позиций у PDA vault и показывает диапазон, статус «в диапазоне / вне диапазона» и сколько вернётся при закрытии;
-- «Собрать комиссии», «Закрыть позицию» (минимумы −1%);
-- «Открыть позицию»: диапазон «текущая цена ± %», сумма TKB, расчёт TKA и лимитов перед отправкой;
-- «Обмен» TKA ↔ TKB с расчётом результата и защитой от slippage 1%.
+## Как проходит депозит и вывод
+
+```mermaid
+sequenceDiagram
+    actor U as Пользователь
+    participant A as Веб-приложение
+    participant W as Phantom / Solflare
+    participant P as Программа simple_vault
+    participant V as Хранилище vault
+    U->>A: Ввести сумму TKA, нажать «Внести»
+    A->>W: Подписать deposit
+    W->>P: Транзакция
+    P->>V: TKA из кошелька → хранилище vault
+    P-->>U: Выпустить shares (по цене share)
+    P->>P: Обновить учёт vault и карточку пользователя
+    A-->>U: Статус и ссылка на Solana Explorer
+    U->>A: Ввести количество shares, нажать «Вывести»
+    A->>W: Подписать withdraw
+    W->>P: Транзакция
+    P->>P: Сжечь shares пользователя
+    P->>V: TKA из хранилища → кошелёк пользователя
+    A-->>U: Статус и ссылка на Solana Explorer
+```
+
+## Как администратор размещает средства
+
+```mermaid
+sequenceDiagram
+    actor Ad as Администратор
+    participant A as Веб-приложение
+    participant W as Phantom
+    participant P as Программа simple_vault
+    participant R as Пул Raydium CLMM
+    Ad->>A: Диапазон «цена ± 10%» и сумма TKB
+    A->>A: Рассчитать тики и ликвидность (Raydium SDK)
+    A->>W: Подписать «Открыть позицию»
+    W->>P: Транзакция
+    P->>R: TKA и TKB из хранилищ vault → позиция в пуле
+    R-->>P: NFT позиции принадлежит vault
+    Note over R: Обмены других людей в пуле приносят комиссии
+    Ad->>A: «Собрать комиссии» или «Закрыть позицию»
+    A->>W: Подписать
+    W->>P: Транзакция
+    P->>R: Забрать комиссии / вывести ликвидность
+    R-->>P: Токены возвращаются в хранилища vault
+```
+
+## Аккаунты
+
+```mermaid
+flowchart LR
+    U[Пользователь] -->|вносит TKA| VT[(Хранилище TKA)]
+    SM[Станок share-токенов] -->|выпускает| US[Shares пользователя]
+    U --- UC[Карточка пользователя]
+    VS{vault_state — паспорт vault} -->|управляет| VT
+    VS -->|управляет| VB[(Хранилище TKB)]
+    VS -->|управляет| SM
+    VS -->|владеет| POS[Позиция в пуле Raydium]
+    VT <-->|токены| POS
+    VB <-->|токены| POS
+```
+
+| Аккаунт | Простыми словами | Кто управляет |
+|---|---|---|
+| `vault_state` | «Паспорт» vault: кто администратор, какой токен принимается, сколько всего внесено и выпущено shares, стоит ли пауза | программа; менять настройки может только администратор |
+| `vault_tokens` | Хранилище токенов TKA, внесённых пользователями | только программа |
+| `vault_second` | Хранилище второго токена пула (TKB) | только программа |
+| `share_mint` | «Станок» share-токенов: печатает их при депозите, сжигает при выводе | только программа |
+| `user_card` | Личная карточка: сколько пользователь внёс, сколько у него shares, когда создана | пользователь (создаёт и закрывает) |
+| NFT позиции Raydium | «Квитанция» о доле vault в пуле Raydium | vault (`vault_state`) |
+
+<details>
+<summary>Для разработчиков: адреса PDA и инструкции программы</summary>
+
+| Аккаунт | Seeds |
+|---|---|
+| `vault_state` | `["vault", token_mint]` |
+| `vault_tokens` | `["vault_tokens", token_mint]` |
+| `share_mint` | `["share_mint", token_mint]` |
+| `vault_second` | `["vault_second", vault_state, second_mint]` |
+| `user_card` | `["user_card", vault_state, user]` |
+
+| Инструкция | Кто | Что делает |
+|---|---|---|
+| `initialize_vault` | админ | создаёт `vault_state`, хранилище TKA и `share_mint` |
+| `create_user_card` / `close_user_card` | пользователь | личная карточка; закрыть можно только без shares (`CardHasShares`) |
+| `deposit(amount)` | пользователь | TKA → vault, выпуск shares: `amount × total_shares / total_tokens` (первый депозит 1:1) |
+| `withdraw(shares)` | пользователь | сжигание shares, TKA обратно: `shares × total_tokens / total_shares` |
+| `set_paused` | админ | пауза vault |
+| `init_second_storage` | админ | хранилище для второго токена пула (TKB) |
+| `swap(amount_in, minimum_amount_out, sqrt_price_limit)` | админ | обмен через Raydium CLMM `swap_v2`, обязательный минимум |
+| `open_raydium_position(...)` | админ | позиция в CLMM-пуле, NFT получает `vault_state`, лимиты `amount_0_max` / `amount_1_max` |
+| `collect_fees` | админ | сбор комиссий позиции (`decrease_liquidity_v2` с ликвидностью 0) |
+| `close_raydium_position(min0, min1)` | админ | вывод всей ликвидности с минимумами и сжигание NFT |
+
+</details>
 
 ## Адреса (devnet)
 
@@ -35,72 +137,13 @@ Liquidity Vault — это хранилище токенов на Solana (devnet
 | CLMM-пул Raydium TKB/TKA (0,25%) | [`5Bpew1UyKwP9YcZNxS4XhouCc5inW4ooF7MeCRYSZwZp`](https://explorer.solana.com/address/5Bpew1UyKwP9YcZNxS4XhouCc5inW4ooF7MeCRYSZwZp?cluster=devnet) |
 | Raydium CLMM (devnet) | `DRayAUgENGQBKVaX8owNhgzkEDyoHTGVEGHVJT1E9pfH` |
 
-## Схема аккаунтов
-
-```mermaid
-flowchart TB
-    A[Администратор<br/>signer] -->|admin| VS
-    U[Пользователь<br/>signer] -->|owner| UC
-
-    subgraph P[Программа simple_vault]
-      VS["vault_state (PDA)<br/>seeds: vault, token_mint<br/>admin, token_mint, total_tokens,<br/>total_shares, bump, paused"]
-      VT["vault_tokens (PDA)<br/>seeds: vault_tokens, token_mint<br/>токен-аккаунт TKA"]
-      SM["share_mint (PDA)<br/>seeds: share_mint, token_mint<br/>mint share-токенов"]
-      VB["vault_second (PDA)<br/>seeds: vault_second, vault_state, TKB<br/>токен-аккаунт TKB"]
-      UC["user_card (PDA)<br/>seeds: user_card, vault_state, user<br/>deposited, shares, created_at"]
-    end
-
-    VS -->|authority| VT
-    VS -->|mint authority| SM
-    VS -->|authority| VB
-    UC -->|vault| VS
-    SM -->|mint_to / burn| US[share-аккаунт пользователя]
-
-    subgraph R[Raydium CLMM]
-      POOL[пул TKB/TKA]
-      NFT["NFT позиции (Token-2022)<br/>владелец: vault_state"]
-      PP["personal_position (PDA Raydium)<br/>тики, ликвидность"]
-    end
-
-    VS -->|владеет| NFT
-    NFT --- PP
-    PP --- POOL
-    VT <-->|swap / open / close<br/>CPI, подписывает vault_state| POOL
-    VB <-->|swap / open / close| POOL
-```
-
-| Аккаунт | Seeds | Что хранит |
-|---|---|---|
-| `vault_state` | `["vault", token_mint]` | admin, token_mint, vault_token_account, share_mint, total_tokens, total_shares, bump, paused |
-| `vault_tokens` | `["vault_tokens", token_mint]` | токены TKA vault; authority — `vault_state` |
-| `share_mint` | `["share_mint", token_mint]` | mint share-токенов; mint authority — `vault_state` |
-| `vault_second` | `["vault_second", vault_state, second_mint]` | токены TKB vault; authority — `vault_state` |
-| `user_card` | `["user_card", vault_state, user]` | vault, owner, created_at, deposited, shares, bump |
-
-## Инструкции программы
-
-| Инструкция | Кто | Что делает |
-|---|---|---|
-| `initialize_vault` | админ | создаёт `vault_state`, хранилище TKA и `share_mint` |
-| `create_user_card` / `close_user_card` | пользователь | личная карточка; закрыть можно только без shares (`CardHasShares`) |
-| `deposit(amount)` | пользователь | TKA → vault, выпуск shares: `amount × total_shares / total_tokens` (первый депозит 1:1) |
-| `withdraw(shares)` | пользователь | сжигание shares, TKA обратно: `shares × total_tokens / total_shares` |
-| `set_paused` | админ | пауза vault |
-| `init_second_storage` | админ | хранилище для второго токена пула (TKB) |
-| `swap(amount_in, minimum_amount_out, sqrt_price_limit)` | админ | обмен через Raydium CLMM `swap_v2`, обязательный минимум |
-| `open_raydium_position(...)` | админ | позиция в CLMM-пуле, NFT получает `vault_state`, лимиты `amount_0_max` / `amount_1_max` |
-| `collect_fees` | админ | сбор комиссий позиции (`decrease_liquidity_v2` с ликвидностью 0) |
-| `close_raydium_position(min0, min1)` | админ | вывод всей ликвидности с минимумами и сжигание NFT |
-
 ## Как запустить
 
 Нужно: Node.js 20+, браузер с Phantom или Solflare.
 
 ```bash
-git clone https://github.com/mmaissu/vault-dev.git
-cd vault-dev
-git switch week-14
-cd app
+git clone https://github.com/mmaissu/liquidity-vault_sol.git
+cd liquidity-vault_sol/app
 npm install
 npm run dev
 ```
@@ -134,6 +177,14 @@ npm run dev
 | Обмен 1 TKA → 108,79 TKB | [65gEBWDW…](https://explorer.solana.com/tx/65gEBWDWhcBXGMJk1PbS2jDkyL2KAKVvjSuqdSZPU6WKKeUUVe8e2RCfB8477bprYAH2jLPGK89h6YoKNgRmfdXv?cluster=devnet) |
 | Закрыть позицию | [63WEVbbw…](https://explorer.solana.com/tx/63WEVbbwGHSkyojD6SjHrtBQ7ReroQYdXBWZCKKxNRJyNy65ANXhZ9mFTZDCtUPRsz4qLG4Xj7QARvdap9QsDUwT?cluster=devnet) |
 | Открыть позицию (97,88 – 120,03 TKB за 1 TKA) | [2dzGUbys…](https://explorer.solana.com/tx/2dzGUbysHUUM8xobk9ZVtEdS1YjeeYkYUPncGGYEhSCyo4cQ2eQSvBtY841KBmQqtqTN1ZgXNZ6oN8qBMzJX2mJQ?cluster=devnet) |
+| Пауза vault и снятие паузы | вкладка «Администратор» → «Пауза vault» |
+
+**Второй пользователь** (Асемжан, кнопки 25/50/75/100%):
+
+| Действие | Транзакция |
+|---|---|
+| Внести | [BSUYwjan…](https://explorer.solana.com/tx/BSUYwjan5iT8wvTEpdzXqWwfcj9UGYi3iBmaeSbzF3D9jYuSSZFXDkTEod967GjHVp8txxeMGyR4qFgF8EdMfe8?cluster=devnet) |
+| Вывести | [8G9HJx8z…](https://explorer.solana.com/tx/8G9HJx8zCM9xKraUJVQyiG8C36uLorpPqZsM3Uc9pUDHC15SabAkh68Rq6Dy9KW8oLQYUS7BREYutqdom7B71Mm?cluster=devnet) |
 
 ## Структура репозитория
 
@@ -148,6 +199,7 @@ scripts/week13/                 скрипты недели 13 (позиция, 
 app/                            веб-интерфейс (React + Vite)
   src/App.tsx                   страница пользователя, статус и история транзакций
   src/Admin.tsx                 страница администратора
+  src/components/               AmountPresets, HowItWorks, PauseControl
   src/raydium.ts                расчёты Raydium CLMM
   src/vault.ts                  адреса и PDA
 ```
@@ -160,13 +212,21 @@ app/                            веб-интерфейс (React + Vite)
 - Пока средства лежат в позиции Raydium, вывести можно только TKA из хранилища vault. Если его не хватает, интерфейс предупреждает, и администратор сначала закрывает позицию и меняет TKB обратно в TKA.
 - Rent за NFT позиции после закрытия остаётся на PDA `vault_state`.
 
-## Кто что сделал
+## Команда
 
-Проект выполнен одним участником — **Майра Сулеймен** ([@mmaissu](https://github.com/mmaissu)): программа (недели 8–13), скрипты Raydium, веб-интерфейс, тестирование в devnet и README.
+| Участник | Ответственность |
+|---|---|
+| **Майра** ([@mmaissu](https://github.com/mmaissu)) | Разработка смарт-контракта, интеграция Raydium CLMM, основа веб-интерфейса |
+| **Коркем** ([@korkem-seytbek](https://github.com/korkem-seytbek)) | Разработка фронтенда (дизайн, адаптивность, логотип) — [PR #1](https://github.com/mmaissu/vault-dev/pull/1) |
+| **Асемжан** ([@assemmin](https://github.com/assemmin)) | Разработка фронтенда (удобство пользователя: кнопки сумм, блок «Как это работает») — [PR #2](https://github.com/mmaissu/vault-dev/pull/2) |
+| **Аника** ([@anika6457-sys](https://github.com/anika6457-sys)) | Разработка фронтенда (пауза vault для администратора и пользователя) — [PR #3](https://github.com/mmaissu/vault-dev/pull/3) |
+| **Мари** | Документация (инструкция пользователя, схема аккаунтов в `docs/`), кнопка тестового SOL — в работе |
+
+История разработки: [mmaissu/vault-dev](https://github.com/mmaissu/vault-dev) (ветки `week-8` … `week-14` и Pull Request'ы участников); ветка `week-14` перенесена сюда со всей историей коммитов.
 
 ## Чек-лист готовности
 
 - [x] Программа в devnet, адрес указан в README.
 - [x] Через интерфейс работают основные действия: карточка, внести, вывести; обмен, комиссии, закрытие и открытие позиции.
 - [x] В репозитории нет ключей и seed-фраз (проверка `*keypair*` перед каждым коммитом).
-- [x] Коммиты автора проекта.
+- [x] У каждого участника есть свои коммиты (см. раздел «Команда» и историю коммитов).
